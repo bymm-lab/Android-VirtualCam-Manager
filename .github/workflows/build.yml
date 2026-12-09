@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-apk:
-    name: Assemble Debug & Release APK
+    name: Assemble Debug APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,11 +25,8 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Accept Android licenses
-        run: yes | sdkmanager --licenses || true
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -46,22 +43,11 @@ jobs:
         working-directory: manager-app
         run: ./gradlew assembleDebug --stacktrace --no-daemon
 
-      - name: Build Release APK
-        working-directory: manager-app
-        run: ./gradlew assembleRelease --stacktrace --no-daemon
-
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: VirtualCam-Manager-debug
           path: manager-app/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: VirtualCam-Manager-release
-          path: manager-app/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   build-magisk:
@@ -82,13 +68,13 @@ jobs:
         run: |
           mkdir -p zygisk-native/jni
           curl -fsSL -o zygisk-native/jni/zygisk.hpp \
-            https://raw.githubusercontent.com/topjohnwu/zygisk-module-sample/master/module/jni/zygisk.hpp
+            https://githubusercontent.com
 
       - name: Fetch ShadowHook runtime libs (optional)
         run: |
           mkdir -p /tmp/sh-aar magisk-module/libs
           VER=1.0.10
-          URL="https://repo1.maven.org/maven2/com/bytedance/android/shadowhook/${VER}/shadowhook-${VER}.aar"
+          URL="https://maven.org{VER}/shadowhook-${VER}.aar"
           if curl -fsSL -o /tmp/sh-aar/sh.aar "$URL"; then
             cd /tmp/sh-aar && unzip -oq sh.aar
             for ABI in arm64-v8a armeabi-v7a x86_64; do
@@ -164,3 +150,4 @@ jobs:
           name: VirtualCam-Manager-Magisk-v2.1.0
           path: VirtualCam-Manager-Magisk-v2.1.0.zip
           if-no-files-found: error
+          
